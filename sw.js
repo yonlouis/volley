@@ -1,0 +1,5 @@
+const C="volley-1",F=["./","manifest.webmanifest","icon-192.png","icon-512.png","fonts/barlow-latin-400-normal.woff2","fonts/barlow-latin-500-normal.woff2","fonts/barlow-latin-600-normal.woff2","fonts/barlow-condensed-latin-600-normal.woff2","fonts/barlow-condensed-latin-700-normal.woff2"];
+self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("volley-")&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+/* réseau d'abord : la dernière version s'affiche dès qu'il y a du réseau, sinon la copie locale */
+self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||!e.request.url.startsWith(self.registration.scope))return;e.respondWith(caches.open(C).then(async c=>{try{const r=await fetch(e.request,{signal:AbortSignal.timeout(4000)});if(r.ok)c.put(e.request,r.clone());return r}catch{return(await c.match(e.request,{ignoreSearch:true}))||(e.request.mode==="navigate"?c.match("./"):Response.error())}}))});
