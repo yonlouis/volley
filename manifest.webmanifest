@@ -2,7 +2,7 @@
  "name": "Volley en direct",
  "short_name": "Volley",
  "lang": "fr",
- "id": "./",
+ "id": "/volley/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
